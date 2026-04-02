@@ -34,7 +34,7 @@ def r(b):
   c=c or d
  return b,p,c
 def t(b):
- return list(map(list,zip(*b)))
+ return [[x[i] for x in b] for i in range(4)]
 def u(b):
  b=t(b)
  b,p,c=l(b)
@@ -46,17 +46,10 @@ def d(b):
  b=t(b)
  return b,p,c
 def a(b):
- z=[]
- for i in range(4):
-  for j in range(4):
-   if b[i][j]==0:
-    z.append((i,j))
+ z=[(i,j) for i in range(4) for j in range(4) if not b[i][j]]
  if z:
   i,j=random.choice(z)
-  if random.random()<0.9:
-   b[i][j]=2
-  else:
-   b[i][j]=4
+  b[i][j]=2 if random.random()<0.9 else 4
 def g(b):
  for i in range(4):
   for j in range(4):
@@ -75,6 +68,7 @@ def w(b):
  return 0
 a(b)
 a(b)
+h=[]
 while 1:
  print('\n\n\n\n\n')
  win=w(b)
@@ -83,14 +77,10 @@ while 1:
  else:
   print('Score:{}'.format(s))
  for x in b:
-  row=''
-  for v in x:
-   if v:
-    row+='{:4}'.format(v)
-   else:
-    row+='    '
-  print(row)
+  print(''.join('{:4}'.format(v) if v else '    ' for v in x))
  i=input().lower()
+ tb=[x[:] for x in b]
+ ts=s
  if i=='5':
   b,p,c=u(b)
  elif i=='2':
@@ -99,9 +89,16 @@ while 1:
   b,p,c=l(b)
  elif i=='3':
   b,p,c=r(b)
+ elif i=='0':
+  if h:
+   b,s=h.pop()
+  continue
  else:
   continue
  if c:
+  h.append((tb,ts))
+  if len(h)>5:
+   del h[0]
   s+=p
   a(b)
  if g(b):

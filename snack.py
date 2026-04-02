@@ -12,9 +12,9 @@ while True:
  s=[(0,2),(1,2),(2,2)]
  xs=[]
  def win():
-  if len(s)==H*W:
+  if len(s)+len(xs)>=H*W:
    print('\n'*4+'You win!\n')
-   raise SystemExit
+   raise EOFError
  f=g(s,xs);c=0;r=3
  def p():
   print('\n'*4,end='')
@@ -26,40 +26,48 @@ while True:
   a[f[1]][f[0]]='@'
   for l in a:print(''.join(l))
  p()
- while 1:
-  i=input().strip()
-  if i in m:
-   n=m[i]
-   if d[n][0]!=-d[r][0]or d[n][1]!=-d[r][1]:r=n
-  x,y=s[-1];dx,dy=d[r];nx,ny=x+dx,y+dy
-  ate=0
-  if(nx,ny)==f:
-   ate=1;c+=1;s.append((nx,ny))
-   if len(s)+len(xs)<H*W:f=g(s,xs)
-   else:win()
-  elif(nx,ny)in xs:
-   ate=2;c+=2;s.append((nx,ny));xs.remove((nx,ny))
-   win()
-  else:
-   s.append((nx,ny));s.pop(0)
-  if not(0<=nx<W and 0<=ny<H)or(nx,ny)in s[:-1]:print('\n'*4+'Game Over!\n');break
-  if random.random()<0.05:
-   if len(s)>0:
-    t=s[0];s.pop(0)
-    if len(s)==0:print('\n'*4+'Game Over!\n');break
-    if t not in s and t!=f and t not in xs and len(s)+len(xs)<H*W:
-     xs.append(t)
+ history=[]
+ try:
+  while 1:
+   i=input().strip()
+   if i=='0':
+    if history:s,xs,f,c,r=history.pop();p()
+    continue
+   history.append((s[:],xs[:],f,c,r))
+   if len(history)>10:history.pop(0)
+   if i in m:
+    n=m[i]
+    if d[n][0]!=-d[r][0]or d[n][1]!=-d[r][1]:r=n
+   x,y=s[-1];dx,dy=d[r];nx,ny=x+dx,y+dy
+   ate=0
+   if(nx,ny)==f:
+    ate=1;c+=1;s.append((nx,ny))
+    if len(s)+len(xs)<H*W:f=g(s,xs)
+    else:win()
+   elif(nx,ny)in xs:
+    ate=2;c+=2;s.append((nx,ny));xs.remove((nx,ny))
     win()
-  if ate:
-   if random.random()<0.01:
-    nl=len(s)//2
-    if nl<1:print('\n'*4+'Game Over!\n');break
-    removed=s[:len(s)-nl]
-    s=s[-nl:]
-    for t in removed:
-     if random.random()<0.2 and t not in s and t!=f and t not in xs and len(s)+len(xs)<H*W:
+   else:
+    s.append((nx,ny));s.pop(0)
+   if not(0<=nx<W and 0<=ny<H)or(nx,ny)in s[:-1]:print('\n'*4+'Game Over!\n');break
+   if random.random()<0.03:
+    if len(s)>0:
+     t=s[0];s.pop(0)
+     if len(s)==0:print('\n'*4+'Game Over!\n');break
+     if t not in s and t!=f and t not in xs and len(s)+len(xs)<H*W:
       xs.append(t)
-    win()
-  win()
-  p()
+     win()
+   if ate:
+    if random.random()<0.001:
+     nl=len(s)//2
+     if nl<1:print('\n'*4+'Game Over!\n');break
+     removed=s[:len(s)-nl]
+     s=s[-nl:]
+     for t in removed:
+      if random.random()<0.2 and t not in s and t!=f and t not in xs and len(s)+len(xs)<H*W:
+       xs.append(t)
+     win()
+   win()
+   p()
+ except EOFError:pass
  input("\nPress EXE to restart...")
